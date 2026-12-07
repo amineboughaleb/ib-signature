@@ -124,6 +124,18 @@ const fr: Dico = {
      occupation-first » est un positionnement, pas une formule, et il dit en
      quatre mots ce qui distingue la maison d'un gestionnaire ordinaire. */
   po_sur: 'Propriétaires',
+  /* Lot SEO du 7 décembre 2026 : ce que cherche un propriétaire, en titre et en H1. */
+  po_meta_titre: 'Conciergerie Airbnb à Casablanca et Marrakech · IB Signature',
+  po_meta_desc:
+    'Conciergerie de location courte durée à Casablanca et Marrakech : prix dynamiques, ménage et linge hôteliers, reporting mensuel. Audit gratuit, réponse sous 48 heures.',
+  po_h1: 'Conciergerie Airbnb à Casablanca et Marrakech',
+  po_accroche: 'Confiez votre bien à IB Signature.',
+  po_chiffres_titre: 'IB Signature en chiffres',
+  po_ou_titre: 'Où nous gérons',
+  po_ou_p1:
+    'À Casablanca, nous gérons des appartements au Triangle d’Or, à Racine, au Maârif, à Palmier, aux Princesses, à Gauthier et au centre-ville, là où les voyageurs d’affaires et les familles veulent séjourner. Nous gérons aussi une villa à Marrakech, sur le golf de l’Atlas, et des logements sur la côte, à Bouznika et à Tamaris.',
+  po_ou_p2:
+    'Nos voyageurs réservent sur Airbnb, Booking.com et notre propre site. De plus en plus restent plusieurs semaines : près d’un tiers de nos nuitées viennent de séjours d’au moins 28 nuits. C’est ce mélange qui protège le prix de la nuit en haute saison et remplit les périodes creuses.',
   po_titre: 'Confiez votre bien à IB Signature',
   po_texte:
     'Hôtellerie privée, le prix de la nuit d’abord, transparence absolue. 24 propriétaires nous font déjà confiance à Casablanca et Marrakech pour valoriser leurs biens en courte et moyenne durée.',
@@ -198,7 +210,17 @@ const fr: Dico = {
   nav_contact_page: 'Contactez-nous',
 
   /* --- accueil : le bloc de presentation --- */
-  presentation_titre: 'IB Signature - Votre meilleure alternative aux chambres d’hôtel',
+  /* Le H1 dit ce qu'on cherche, l'ancien titre devient l'accroche (lot SEO du 7 décembre 2026). */
+  presentation_titre: 'Appartements à louer à Casablanca, tenus par nos propres équipes',
+  presentation_accroche: 'Votre meilleure alternative aux chambres d’hôtel.',
+  acc_quartiers_titre: 'Nos quartiers à Casablanca',
+  acc_quartiers_tous: 'Tous nos appartements à Casablanca',
+  acc_biens_titre: 'Quelques-uns de nos appartements',
+  acc_biens_tous: 'Voir les {n} appartements',
+  acc_proprio_titre: 'Vous êtes propriétaire à Casablanca ou à Marrakech ?',
+  acc_proprio_p:
+    'Confiez-nous votre bien : prix de la nuit ajustés chaque jour, ménage et linge hôteliers, reporting mensuel. Audit gratuit, sans engagement.',
+  acc_proprio_cta: 'Demander mon audit gratuit',
   presentation_photo_alt: 'Un séjour dans un appartement IB Signature',
   presentation_1:
     'Nos logements sont de véritables alternatives aux chambres d’hôtel. Vous y trouverez le confort d’un cinq étoiles, avec davantage de commodités et plus d’espace.',
@@ -423,6 +445,17 @@ const en: Dico = {
   fiche_autres: 'Our other addresses',
 
   po_sur: 'Owners',
+  po_meta_titre: 'Airbnb property management in Casablanca and Marrakech · IB Signature',
+  po_meta_desc:
+    'Short-term rental management in Casablanca and Marrakech: dynamic pricing, hotel-grade cleaning and linen, monthly reporting. Free audit, reply within 48 hours.',
+  po_h1: 'Airbnb property management in Casablanca and Marrakech',
+  po_accroche: 'Entrust your property to IB Signature.',
+  po_chiffres_titre: 'IB Signature in figures',
+  po_ou_titre: 'Where we operate',
+  po_ou_p1:
+    'In Casablanca, we manage apartments in Triangle d’Or, Racine, Maarif, Palmier, Princesses, Gauthier and the city centre, where business travellers and families want to stay. We also manage a villa in Marrakech, on the Atlas golf course, and homes on the coast, in Bouznika and Tamaris.',
+  po_ou_p2:
+    'Our guests book on Airbnb, Booking.com and our own website. More and more of them stay several weeks: nearly a third of our nights come from stays of 28 nights or more. This mix protects the nightly rate in high season and fills the quieter periods.',
   po_titre: 'Entrust your property to IB Signature',
   po_texte:
     'Private hospitality, the nightly rate first, absolute transparency. Twenty-four owners in Casablanca and Marrakech already trust us to make the most of their properties, for short and medium-term stays.',
@@ -489,7 +522,16 @@ const en: Dico = {
   nav_qui: 'About us',
   nav_contact_page: 'Contact us',
 
-  presentation_titre: 'IB Signature - Your best alternative to hotel rooms',
+  presentation_titre: 'Apartments for rent in Casablanca, run by our own team',
+  presentation_accroche: 'Your best alternative to hotel rooms.',
+  acc_quartiers_titre: 'Our neighbourhoods in Casablanca',
+  acc_quartiers_tous: 'All our apartments in Casablanca',
+  acc_biens_titre: 'A few of our apartments',
+  acc_biens_tous: 'See all {n} apartments',
+  acc_proprio_titre: 'Own a property in Casablanca or Marrakech?',
+  acc_proprio_p:
+    'Let us manage your property: nightly rates adjusted every day, hotel-grade cleaning and linen, monthly reporting. Free audit, no commitment.',
+  acc_proprio_cta: 'Request my free audit',
   presentation_photo_alt: 'A stay in an IB Signature home',
   presentation_1:
     'Our homes are a true alternative to hotel rooms, with five-star comfort, more amenities and more space.',

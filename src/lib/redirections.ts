@@ -24,8 +24,10 @@
  * partir ailleurs, et où », et il se teste sans rien démarrer.
  */
 
-/** Vers quoi pointe désormais l'ancien site de la conciergerie. */
-export const DESTINATION_CONCIERGERIE = 'https://ibsignature.com/fr/qui-sommes-nous';
+/** Vers quoi pointe désormais l'ancien site de la conciergerie : la page des
+    propriétaires, qui en reprend le propos (lot SEO du 7 décembre 2026 ; c'était
+    « Qui sommes-nous » jusque-là). */
+export const DESTINATION_CONCIERGERIE = 'https://ibsignature.com/fr/proprietaires';
 
 /** Les hôtes qui ne servent plus rien et qui partent ailleurs. */
 const ANCIENS_HOTES: Record<string, string> = {
@@ -92,6 +94,16 @@ const ANCIENS_LOGEMENTS: Record<string, string> = {
      ligne des deux adresses, celle qu'on quitte et celle où l'on va. */
 };
 
+/* Les chemins de l'ancien site (lot SEO du 7 décembre 2026), en redirection
+   permanente. « $ » arrive tel quel ou encodé, selon qui a suivi le lien. */
+const ANCIENNES_ADRESSES: Record<string, string> = {
+  '/$': '/fr/logements',
+  '/%24': '/fr/logements',
+  '/gallery': '/fr/logements',
+  '/Appartment': '/fr/logements',
+  '/contact': '/fr/contact',
+};
+
 /**
  * Le chemin vers lequel cette fiche doit partir, ou `null` si elle reste.
  *
@@ -100,6 +112,11 @@ const ANCIENS_LOGEMENTS: Record<string, string> = {
  * d'hôte en chemin enverrait un visiteur d'un environnement dans l'autre.
  */
 export function redirectionDeChemin(chemin: string): string | null {
+  /* Les adresses de l'ancien site, relevées par la Search Console le
+     6 décembre 2026 : elles n'ont pas d'équivalent exact, la liste des
+     logements et la page de contact les remplacent. */
+  const ancienne = ANCIENNES_ADRESSES[chemin.replace(/\/+$/, '') || '/'];
+  if (ancienne) return ancienne;
   const m = /^\/(fr|en)\/logements\/([^/?#]+)\/?$/.exec(chemin);
   if (!m) return null;
   const neuf = ANCIENS_LOGEMENTS[m[2].toLowerCase()];
@@ -151,18 +168,21 @@ const PREFIXE_WWW = 'www.';
 export function redirectionCanonique(
   nomDHote: string,
   chemin: string,
-  recherche = ''
+  recherche = '',
+  /* Le protocole demandé par le visiteur, tel que le routeur de l'hébergeur le
+     transmet (`x-forwarded-proto`). « http » sur le domaine nu part aussi vers
+     https, en un seul saut avec le `www` (lot SEO du 7 décembre 2026). */
+  protocole = ''
 ): string | null {
-  if (!nomDHote.startsWith(PREFIXE_WWW)) return null;
-
-  const nu = nomDHote.slice(PREFIXE_WWW.length);
+  if (chemin.startsWith('/.well-known/')) return null;
+  const www = nomDHote.startsWith(PREFIXE_WWW);
+  const nu = www ? nomDHote.slice(PREFIXE_WWW.length) : nomDHote;
   /* Un hôte sans point après le retrait du préfixe n'est pas un domaine : on ne
      redirige pas `www.localhost` vers `localhost`, ni quoi que ce soit qui
      ressemblerait à cela en développement. */
   if (!nu.includes('.')) return null;
-
-  if (chemin.startsWith('/.well-known/')) return null;
-
+  const enClair = protocole.split(',')[0].trim().toLowerCase() === 'http';
+  if (!www && !enClair) return null;
   return `https://${nu}${chemin}${recherche}`;
 }
 

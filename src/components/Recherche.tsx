@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getT } from '@/lib/i18n';
 import Calendrier from './Calendrier';
+import { nomVille, ordreVilles } from '@/lib/textes-seo';
 
 /**
  * La barre de recherche.
@@ -47,9 +48,11 @@ export default function Recherche({
         <label htmlFor="r-ville">{t('rech_ville')}</label>
         <select id="r-ville" value={ville} onChange={(e) => setVille(e.target.value)}>
           <option value="">{t('rech_toutes')}</option>
-          {villes.map((v) => (
+          {/* Casablanca d'abord, et « Marrakech » en français (lot SEO du 7 décembre 2026) :
+              la valeur reste celle du catalogue, seul le libellé suit la langue. */}
+          {ordreVilles(villes).map((v) => (
             <option key={v} value={v}>
-              {v}
+              {nomVille(v, locale)}
             </option>
           ))}
         </select>

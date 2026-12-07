@@ -97,6 +97,20 @@ async function trouver(langue: Langue, villeCle: string, quartierCle?: string) {
 
 const chemins = (f: (l: Langue) => string) => ({ fr: f('fr'), en: f('en') });
 
+/**
+ * Où mène une adresse de page ville ou quartier demandée avec la langue croisée
+ * (`/en/location-appartement/...`, `/fr/apartments-for-rent/...`), découverte
+ * par Google via l'ancien sélecteur de langue (lot SEO du 7 décembre 2026) :
+ * la même page dans la bonne langue, à défaut la page ville, à défaut la liste
+ * des logements. Toujours une page qui répond.
+ */
+export async function cibleLangueCroisee(langue: Langue, villeCle: string, quartierCle?: string): Promise<string> {
+  const { ville, quartier } = await trouver(langue, villeCle, quartierCle);
+  if (ville && quartier && quartierCle && quartier.statut[langue] !== 'absente') return `/${langue}${cheminQuartier(langue, villeCle, quartierCle)}`;
+  if (ville && ville.statut[langue] !== 'absente') return `/${langue}${cheminVille(langue, villeCle)}`;
+  return `/${langue}/logements`;
+}
+
 /** Un logement apparaît-il dans une page indexable de cette langue ? Seules celles-là reçoivent des liens. */
 export const indexable = (e: { statut: Record<Langue, string> }, l: Langue) => e.statut[l] === 'indexable';
 
@@ -278,5 +292,50 @@ export async function PageQuartier({ langue, villeCle, quartierCle }: { langue: 
       <div style={{ height: 96 }} />
       <Quartiers langue={langue} ville={ville} titre={m.autres} sauf={quartierCle} />
     </>
+  );
+}
+
+/**
+ * « Nos quartiers à Casablanca » sur l'accueil (lot SEO du 7 décembre 2026) :
+ * une carte par page quartier indexable, rendue sur le serveur, et le lien
+ * vers la page ville. Rien si aucune page n'est indexable.
+ */
+export async function QuartiersAccueil({ langue, titre, tous }: { langue: Langue; titre: string; tous: string }) {
+  const etats = await etatDesPages();
+  const ville = etats.find((v) => v.ref.cle === 'casablanca');
+  if (!ville) return null;
+  const m = MOTS[langue];
+  const liste = ville.quartiers.filter((q) => indexable(q, langue));
+  if (!liste.length) return null;
+  const versVille = indexable(ville, langue)
+    ? `/${langue}${cheminVille(langue, ville.ref.cle)}`
+    : `/${langue}/logements?ville=${encodeURIComponent('Casablanca')}`;
+  return (
+    <section className="section section-alt quartier-autres accueil-quartiers">
+      <div className="wrap">
+        <hr className="filet-or" />
+        <h2 style={{ marginBottom: 32 }}>{titre}</h2>
+        <div className="quartiers-grille">
+          {liste.map((q) => {
+            const p = prixMinimum(q.biens);
+            return (
+              <Link key={q.ref.cle} href={`/${langue}${cheminQuartier(langue, ville.ref.cle, q.ref.cle)}`} className="card card-pad quartier-carte">
+                <span className="quartier-carte-nom">{q.ref.nom[langue]}</span>
+                <span className="quartier-carte-accroche">{q.ref.accroche[langue]}</span>
+                <span className="small muted">{[m.n(q.biens.length), p ? m.apd(p) : ''].filter(Boolean).join(' · ')}</span>
+                <span className="quartier-carte-lien">
+                  {m.voir} <span aria-hidden="true">→</span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+        <p className="accueil-lien-suite">
+          <Link href={versVille} className="lien">
+            {tous} <span aria-hidden="true">→</span>
+          </Link>
+        </p>
+      </div>
+    </section>
   );
 }

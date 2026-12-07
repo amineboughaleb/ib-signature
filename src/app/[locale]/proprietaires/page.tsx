@@ -6,6 +6,51 @@ import { FAQ } from '@/lib/faq';
 import DonneesStructurees from '@/components/DonneesStructurees';
 
 import { jsonFaq, metaCommune } from '@/lib/seo';
+import Link from 'next/link';
+import { CHIFFRES, dateDesChiffres } from '@/lib/chiffres-proprietaires';
+import { etatDesPages } from '@/lib/quartiers-serveur';
+import { cheminQuartier } from '@/lib/quartiers';
+import type { ReactNode } from 'react';
+
+/* Les noms de quartier du texte « Où nous gérons », et la page qui leur correspond. */
+const NOMS_QUARTIERS: Record<'fr' | 'en', Record<string, string>> = {
+  fr: {
+    'Triangle d’Or': 'triangle-d-or',
+    Racine: 'racine',
+    Maârif: 'maarif-palmier-princesses',
+    Palmier: 'maarif-palmier-princesses',
+    Princesses: 'maarif-palmier-princesses',
+    Gauthier: 'gauthier-centre',
+    'centre-ville': 'gauthier-centre',
+  },
+  en: {
+    'Triangle d’Or': 'triangle-d-or',
+    Racine: 'racine',
+    Maarif: 'maarif-palmier-princesses',
+    Palmier: 'maarif-palmier-princesses',
+    Princesses: 'maarif-palmier-princesses',
+    Gauthier: 'gauthier-centre',
+    'city centre': 'gauthier-centre',
+  },
+};
+
+/** Le texte, chaque nom qui a une page devenu un lien (première occurrence seulement). */
+function avecLiens(texte: string, liens: Map<string, string>): ReactNode[] {
+  const noms = [...liens.keys()].sort((a, b) => b.length - a.length);
+  if (!noms.length) return [texte];
+  const re = new RegExp(`(${noms.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
+  const vus = new Set<string>();
+  return texte.split(re).map((morceau, i) => {
+    const lien = liens.get(morceau);
+    if (!lien || vus.has(morceau)) return morceau;
+    vus.add(morceau);
+    return (
+      <Link key={i} href={lien} className="lien">
+        {morceau}
+      </Link>
+    );
+  });
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +61,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
      hérite de la canonique de la mise en page - celle de l'accueil - et
      annonce donc à Google qu'elle est un doublon de la page d'accueil. Cinq
      pages étaient dans ce cas, et se dés-indexaient elles-mêmes en silence. */
-  return metaCommune(locale, '/proprietaires', `${t('po_titre')} · IB Signature`, t('po_texte'));
+  /* Lot SEO du 7 décembre 2026 : le titre dit ce que cherche un propriétaire. */
+  return metaCommune(locale, '/proprietaires', t('po_meta_titre'), t('po_meta_desc'));
 }
 
 /**
@@ -41,6 +87,15 @@ export default async function Proprietaires({ params }: { params: Promise<{ loca
   const t = getT(locale);
   const c = conciergerie(locale);
   const faq = FAQ[locale === 'en' ? 'en' : 'fr'];
+  const langue = locale === 'en' ? 'en' : 'fr';
+  /* Les quartiers de « Où nous gérons » qui ont une page indexable. */
+  const etats = await etatDesPages();
+  const casa = etats.find((v) => v.ref.cle === 'casablanca');
+  const liensQuartiers = new Map<string, string>();
+  for (const [nom, cle] of Object.entries(NOMS_QUARTIERS[langue])) {
+    const q = casa?.quartiers.find((x) => x.ref.cle === cle);
+    if (casa && q && q.statut[langue] === 'indexable') liensQuartiers.set(nom, `/${langue}${cheminQuartier(langue, casa.ref.cle, cle)}`);
+  }
 
   const constat = [
     { n: '01', t: t('po_pb1_t'), p: t('po_pb1_p') },
@@ -83,7 +138,8 @@ export default async function Proprietaires({ params }: { params: Promise<{ loca
         <div className="accroche-fond" aria-hidden="true" />
         <div className="wrap accroche-corps">
           <div className="eyebrow">{t('po_sur')}</div>
-          <h1>{t('po_titre')}</h1>
+          <h1>{t('po_h1')}</h1>
+          <p className="accroche-ligne">{t('po_accroche')}</p>
           <p className="lead">{t('po_texte')}</p>
           <p className="rassurance">{t('po_rassurance')}</p>
         </div>
@@ -106,6 +162,42 @@ export default async function Proprietaires({ params }: { params: Promise<{ loca
           <div className="chiffre">
             <b>2</b>
             <span className="small muted">{t('chiffre_4')}</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- IB Signature en chiffres, et où nous gérons (lot SEO du 7 décembre 2026) ----------
+          Les chiffres viennent d'une seule constante, avec leur date. Les noms
+          de quartier qui ont une page indexable deviennent des liens vers elle. */}
+      <section className="section-tight en-chiffres">
+        <div className="wrap">
+          <hr className="filet-or" />
+          <h2 style={{ marginTop: 14, marginBottom: 28 }}>{t('po_chiffres_titre')}</h2>
+          <div className="grid4">
+            {CHIFFRES.map((c) => (
+              <div key={c.fr} className="chiffre">
+                <b>{c.valeur[langue]}</b>
+                <span className="small muted">{c[langue]}</span>
+              </div>
+            ))}
+          </div>
+          <p className="small muted" style={{ marginTop: 18 }}>
+            {dateDesChiffres(langue)}
+          </p>
+        </div>
+      </section>
+
+      <section className="section-tight ou-nous-gerons">
+        <div className="wrap">
+          <hr className="filet-or" />
+          <h2 style={{ marginTop: 14, marginBottom: 22 }}>{t('po_ou_titre')}</h2>
+          <div style={{ maxWidth: '68ch' }}>
+            <p className="lead" style={{ fontSize: 17 }}>
+              {avecLiens(t('po_ou_p1'), liensQuartiers)}
+            </p>
+            <p className="lead" style={{ fontSize: 17 }}>
+              {t('po_ou_p2')}
+            </p>
           </div>
         </div>
       </section>

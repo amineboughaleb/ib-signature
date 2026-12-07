@@ -1783,3 +1783,8 @@ textarea { resize: vertical; min-height: 120px; }
   .quartiers-grille { grid-template-columns: 1fr; }
   .par-quartier { margin-top: -12px; }
 }
+
+/* Accueil, lot SEO du 7 décembre 2026 : l'accroche sous le H1, les liens de suite. */
+.accroche-ligne { font-family: var(--titre); font-size: 20px; line-height: 1.35; margin: -4px 0 18px; color: var(--sourd); }
+.accueil-lien-suite { margin: 28px 0 0; }
+.accueil-proprio { padding-top: 8px; padding-bottom: 72px; }

@@ -409,16 +409,42 @@ const check = (n, c, d = '') => { (c ? ok : ko).push(`${n}${d ? ' - ' + d : ''}`
 
 }
 
+/* Les textes du référencement (lot du 7 décembre 2026) : sans serveur. */
+{
+  const T = await import('../src/lib/textes-seo.ts');
+  check('textes du référencement', typeof T.titreFiche === 'function');
+  check('  le filtre des villes dans l\'ordre voulu',
+    T.ordreVilles(['Tamaris', 'Rabat', 'Marrakesh', 'Bouznika', 'Casablanca']).join(',') === 'Casablanca,Marrakesh,Bouznika,Tamaris,Rabat');
+  check('  « Marrakech » en français, « Marrakesh » en anglais', T.nomVille('Marrakesh', 'fr') === 'Marrakech' && T.nomVille('Marrakesh', 'en') === 'Marrakesh');
+  check('  le nom sans ce qu\'ajoutent les plateformes', T.nomCourt('Number One Racine • 2BR • Terrace + parking') === 'Number One Racine'
+    && T.nomCourt('The 37 Gauthier - Large 1BR flat - wifi & parking') === 'The 37 Gauthier');
+  const b = { nom: 'The 28 Triangle d\'Or · 2BR', ville: 'Casablanca', quartier: 'Triangle d\'Or', chambres: 2, voyageurs: 4, surface: 95,
+    prixDepuis: 77, devise: 'EUR', equipements: ['terrasse', 'parking', 'piscine'] };
+  const tf = T.titreFiche(b, 'fr');
+  check('  le titre d\'une fiche', tf === 'The 28 Triangle d\'Or, appartement 2 chambres à Casablanca · IB Signature', tf);
+  check('  et en anglais', T.titreFiche(b, 'en') === 'The 28 Triangle d\'Or, 2-bedroom apartment in Casablanca · IB Signature', T.titreFiche(b, 'en'));
+  const df = T.descriptionFiche(b, 'fr');
+  check('  la description, 160 caractères au plus', df.length <= T.DESCRIPTION_MAX, `${df.length} : ${df}`);
+  check('  avec l\'article du quartier et le prix', /au Triangle d'Or, Casablanca/.test(df) && /Dès 77 € la nuit\.$/.test(df), df);
+  const long = { ...b, nom: 'Villa', ville: 'Marrakesh', quartier: 'Palmeraie et route de l\'Ourika, à vingt minutes de la médina', chambres: 5, voyageurs: 10, surface: 450 };
+  const dl = T.descriptionFiche(long, 'fr');
+  check('  trop longue, elle perd les atouts, puis le reste, sans couper une phrase', dl.length <= 160 && !/piscine/.test(dl) && !/ la$/.test(dl), `${dl.length} : ${dl}`);
+  check('  un quartier qui répète la ville est omis', !/Tamiris/.test(T.descriptionFiche({ ...b, ville: 'Tamaris', quartier: 'Tamiris' }, 'fr')));
+  check('  un logement « house » est une maison', T.typeDeLogement({ nom: 'Summer house', ville: 'Tamaris', chambres: 3 }, 'fr') === 'maison 3 chambres');
+}
+
 await p.goto(`${B}/fr`, { waitUntil: 'domcontentloaded' });
 await p.waitForTimeout(600);
-check('accueil', (await p.locator('h1').innerText()).includes('alternative'));
+check('accueil', /Appartements à louer à Casablanca/.test(await p.locator('h1').innerText()));
+check('  son accroche', /meilleure alternative aux chambres/.test(await p.locator('.accroche-ligne').first().innerText()));
 /* L'ordre voulu : diaporama, barre de recherche, titre et présentation,
-   icônes, avis. Et rien après - on vérifie donc aussi ce qui ne doit PAS y
-   être. */
+   icônes, puis (lot SEO du 7 décembre 2026) les quartiers, six appartements
+   et le bloc des propriétaires, rendus sur le serveur, et enfin les avis. */
 const ordre = await p.evaluate(() => {
   const y = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top + window.scrollY : null; };
   return { diapo: y('.diapo'), barre: y('.recherche'), titre: y('.presentation-texte h1'),
            icones: y('.services-grille'), avis: y('.avis-defilant'),
+           quartiers: y('.accueil-quartiers'), biens: y('.accueil-biens'), blocProprio: y('.accueil-proprio'),
            vitrine: document.querySelectorAll('.bien-carte').length,
            proprio: document.querySelectorAll('.proprio').length };
 });
@@ -427,8 +453,10 @@ check('  la barre de recherche suit le diaporama',
 check('  le titre suit la barre', ordre.titre > ordre.barre, `barre ${Math.round(ordre.barre)}px, titre ${Math.round(ordre.titre)}px`);
 check('  les icônes suivent le titre', ordre.icones > ordre.titre);
 check('  les avis suivent les icônes', ordre.avis > ordre.icones);
-check('  et la page s\'arrête là', ordre.vitrine === 0 && ordre.proprio === 0,
-  `${ordre.vitrine} carte(s) de logement, ${ordre.proprio} bloc(s) propriétaire`);
+check('  les quartiers suivent les icônes', ordre.quartiers !== null && ordre.quartiers > ordre.icones);
+check('  puis six appartements', ordre.biens > ordre.quartiers && ordre.vitrine === 6, `${ordre.vitrine} carte(s) de logement`);
+check('  puis le bloc des propriétaires', ordre.proprio === 1 && ordre.blocProprio > ordre.biens, `${ordre.proprio} bloc(s) propriétaire`);
+check('  et les avis ferment la page', ordre.avis > ordre.blocProprio);
 check('  aucun texte posé sur le diaporama', (await p.locator('.accroche-corps').count()) === 0);
 check('  le bloc de présentation porte la photographie', (await p.locator('.presentation-image img').count()) === 1);
 const photo = await p.evaluate(() => {

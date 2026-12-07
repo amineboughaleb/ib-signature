@@ -61,6 +61,15 @@ export const FAQ: Record<'fr' | 'en', { sur: string; titre: string; questions: Q
         q: 'L’audit m’engage-t-il à quelque chose ?',
         r: 'Non. L’audit est gratuit et sans engagement : il vous rend une estimation de revenus et un diagnostic de votre bien. Vous restez libre de ne pas donner suite, et nous restons libres de ne pas proposer de mandat : nous sélectionnons nos propriétaires autant qu’ils nous sélectionnent.',
       },
+      /* Lot SEO du 7 décembre 2026. */
+      {
+        q: 'Gérez-vous aussi la location de moyenne durée ?',
+        r: 'Oui. Selon votre bien et la saison, nous combinons des séjours de quelques nuits et des séjours de plusieurs semaines ou plusieurs mois, pour protéger le prix de la nuit et remplir les périodes creuses. Près d’un tiers de nos nuitées viennent de séjours d’au moins 28 nuits.',
+      },
+      {
+        q: 'Conciergerie ou agence de gestion locative : quelle différence ?',
+        r: 'Une agence de gestion locative gère surtout des locations longues : elle trouve un locataire et encaisse le loyer. Une conciergerie de location courte durée gère chaque séjour : prix de la nuit, annonces, accueil des voyageurs, ménage, linge et entretien. IB Signature fait ce second métier, avec ses propres équipes.',
+      },
     ],
   },
   en: {
@@ -106,6 +115,14 @@ export const FAQ: Record<'fr' | 'en', { sur: string; titre: string; questions: Q
       {
         q: 'Does the audit commit me to anything?',
         r: 'No. The audit is free and without obligation: it gives you a revenue estimate and an assessment of your property. You remain free to go no further, and so do we: we select our owners as much as they select us.',
+      },
+      {
+        q: 'Do you also manage mid-term rentals?',
+        r: 'Yes. Depending on your property and the season, we combine stays of a few nights with stays of several weeks or months, to protect the nightly rate and fill the quieter periods. Nearly a third of our nights come from stays of 28 nights or more.',
+      },
+      {
+        q: 'Property manager or letting agency: what is the difference?',
+        r: 'A letting agency mostly handles long-term rentals: it finds a tenant and collects the rent. A short-term rental property manager handles every stay: nightly pricing, listings, guest welcome, cleaning, linen and maintenance. IB Signature does the latter, with its own team.',
       },
     ],
   },

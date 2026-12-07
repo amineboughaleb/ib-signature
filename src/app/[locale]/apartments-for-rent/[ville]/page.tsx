@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
-import { PageVille, metaVille } from '@/components/PagesQuartier';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { PageVille, cibleLangueCroisee, metaVille } from '@/components/PagesQuartier';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +14,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function Ville({ params }: { params: Promise<{ locale: string; ville: string }> }) {
   const { locale, ville } = await params;
+  /* La langue croisée part, en 308, vers la même page dans sa langue (lot SEO du 7 décembre 2026). */
+  if (locale === 'fr') permanentRedirect(await cibleLangueCroisee('fr', ville));
   if (locale !== LANGUE) notFound();
   return <PageVille langue={LANGUE} villeCle={ville} />;
 }

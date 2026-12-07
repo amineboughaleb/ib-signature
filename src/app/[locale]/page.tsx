@@ -1,5 +1,10 @@
 import { getT } from '@/lib/i18n';
-import { photosAccroche, vitrine } from '@/lib/biens';
+import { photosAccroche, vitrine, type Bien } from '@/lib/biens';
+import Link from 'next/link';
+import CarteBien from '@/components/CarteBien';
+import { QuartiersAccueil } from '@/components/PagesQuartier';
+import { notesParBien } from '@/lib/notes';
+import { descriptionAccueil, ordreVilles, titreAccueil } from '@/lib/textes-seo';
 import { avis } from '@/lib/avis';
 import Recherche from '@/components/Recherche';
 import Diaporama from '@/components/Diaporama';
@@ -28,49 +33,34 @@ export const dynamic = 'force-dynamic';
  */
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const en = locale === 'en';
-  /* Le catalogue porte le nom des villes tel que Lodgify l'écrit, en anglais :
-     « Marrakesh ». En français, la ville s'écrit « Marrakech », et c'est ce que
-     les gens tapent. Le titre et la description suivent donc la langue. */
-  const enFrancais: Record<string, string> = { Marrakesh: 'Marrakech', Tangier: 'Tanger', Fez: 'Fès' };
-  const villes = [
-    ...new Set(
-      (await vitrine())
-        .map((b) => b.ville)
-        .filter(Boolean)
-        .map((v) => (en ? v : enFrancais[v] || v))
-    ),
-  ].sort();
-  const lieu = enumerer(villes, en);
-
-  /* Soixante caractères, pas un de plus : c'est ce que Google affiche avant de
-     couper. « Appartements meublés à Casablanca et Marrakech · IB Signature »
-     en faisait soixante et un, et se serait lu « ...et Marrakech · IB Sign… ».
-     L'adjectif saute plutôt que la marque. */
-  const titre = lieu
-    ? en
-      ? `Apartments in ${lieu} · IB Signature`
-      : `Appartements à ${lieu} · IB Signature`
-    : en
-      ? 'Serviced apartments · IB Signature'
-      : 'Appartements meublés · IB Signature';
-
-  /* Une description écrite pour la page de résultats, et tenue sous les cent
-     soixante caractères que Google affiche : au-delà, la phrase est coupée au
-     milieu d'un mot, ce qui ressemble à une négligence au moment précis où
-     l'on décide de cliquer. */
-  const description = en
-    ? `Apartments run by our own teams${lieu ? ` in ${lieu}` : ''}: a personal welcome, hotel-grade linen, careful housekeeping. Choose your dates and book.`
-    : `Des appartements tenus par nos propres équipes${lieu ? ` à ${lieu}` : ''} : accueil soigné, linge hôtelier, ménage professionnel. Choisissez vos dates.`;
-
-  return metaCommune(locale, '', titre, description);
+  /* Le nom de marque en tête, puis ce qu'on cherche (lot SEO du 7 décembre
+     2026) : le site n'était que deuxième sur son propre nom. La description
+     compte les logements en ligne, lus dans le catalogue. */
+  const langue = locale === 'en' ? 'en' : 'fr';
+  const n = (await vitrine()).length;
+  return metaCommune(locale, '', titreAccueil(langue), descriptionAccueil(langue, n));
 }
 
-/** « Casablanca et Marrakech », ou « Casablanca, Rabat et Marrakech ». */
-function enumerer(mots: string[], en: boolean): string {
-  if (!mots.length) return '';
-  if (mots.length === 1) return mots[0];
-  return `${mots.slice(0, -1).join(', ')} ${en ? 'and' : 'et'} ${mots[mots.length - 1]}`;
+/**
+ * Six logements pour l'accueil : les mieux notés par les voyageurs, complétés
+ * par les derniers mis en ligne (l'identifiant Lodgify le plus récent).
+ */
+function choisirSix(tous: Bien[]): Bien[] {
+  const notes = notesParBien();
+  const notes6 = tous
+    .filter((b) => notes.get(b.slug))
+    .sort((a, b) => {
+      const x = notes.get(a.slug)!;
+      const y = notes.get(b.slug)!;
+      return y.moyenne - x.moyenne || y.nombre - x.nombre;
+    });
+  const recents = [...tous].sort((a, b) => b.id - a.id);
+  const choix: Bien[] = [];
+  for (const b of [...notes6, ...recents]) {
+    if (choix.length >= 6) break;
+    if (!choix.some((x) => x.slug === b.slug)) choix.push(b);
+  }
+  return choix;
 }
 
 /**
@@ -96,7 +86,10 @@ export default async function Accueil({ params }: { params: Promise<{ locale: st
   const tous = await vitrine();
   const photos = await photosAccroche();
   const lesAvis = await avis(locale, 6);
-  const villes = [...new Set(tous.map((b) => b.ville))].sort();
+  /* Casablanca d'abord, puis Marrakech, Bouznika et Tamaris (lot SEO du 7 décembre 2026). */
+  const villes = ordreVilles(tous.map((b) => b.ville));
+  const langue = locale === 'en' ? 'en' : 'fr';
+  const six = choisirSix(tous);
 
   const services = [
     { t: t('svc_1_t'), p: t('svc_1_p'), i: 'clef' },
@@ -144,6 +137,7 @@ export default async function Accueil({ params }: { params: Promise<{ locale: st
           <div className="presentation-texte">
             <hr className="filet-or" />
             <h1>{t('presentation_titre')}</h1>
+            <p className="accroche-ligne">{t('presentation_accroche')}</p>
             <p className="lead">{t('presentation_1')}</p>
             <p className="lead">{t('presentation_2')}</p>
           </div>
@@ -170,6 +164,49 @@ export default async function Accueil({ params }: { params: Promise<{ locale: st
                 <p className="muted small">{s.p}</p>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- trois sections rendues sur le serveur (lot SEO du 7 décembre 2026) ----------
+          Les quartiers, quelques appartements, et la porte des propriétaires :
+          dans le HTML que lit un moteur, sans attendre le moindre script. */}
+      <QuartiersAccueil langue={langue} titre={t('acc_quartiers_titre')} tous={t('acc_quartiers_tous')} />
+
+      {six.length > 0 && (
+        <section className="section accueil-biens">
+          <div className="wrap">
+            <hr className="filet-or" />
+            <h2 style={{ marginBottom: 32 }}>{t('acc_biens_titre')}</h2>
+            <div className="grid3 biens-grille">
+              {six.map((b) => (
+                <CarteBien key={b.slug} b={b} locale={locale} />
+              ))}
+            </div>
+            <p className="accueil-lien-suite">
+              <Link href={`/${locale}/logements`} className="lien">
+                {t('acc_biens_tous', { n: tous.length })} <span aria-hidden="true">→</span>
+              </Link>
+            </p>
+          </div>
+        </section>
+      )}
+
+      <section className="section-tight accueil-proprio">
+        <div className="wrap">
+          <div className="card card-pad proprio">
+            <div>
+              <hr className="filet-or" />
+              <h2 style={{ marginTop: 14 }}>{t('acc_proprio_titre')}</h2>
+            </div>
+            <div>
+              <p className="lead" style={{ fontSize: 17 }}>
+                {t('acc_proprio_p')}
+              </p>
+              <Link href={`/${locale}/proprietaires`} className="btn" style={{ marginTop: 10 }}>
+                {t('acc_proprio_cta')}
+              </Link>
+            </div>
           </div>
         </div>
       </section>

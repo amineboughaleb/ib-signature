@@ -9,6 +9,7 @@ import ChoixDates from '@/components/ChoixDates';
 import { sejoursMinimums } from '@/lib/lodgify';
 import { formatDate, nuitsEntre } from '@/lib/dates';
 import CarteBien from '@/components/CarteBien';
+import { descriptionFiche, titreFiche } from '@/lib/textes-seo';
 import Mosaique from '@/components/Mosaique';
 import Carte from '@/components/Carte';
 import Faits from '@/components/Faits';
@@ -26,23 +27,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const b = await bien(slug);
   if (!b) return {};
 
-  /* La description vient du texte du logement, coupée net à la fin d'une
-     phrase plutôt qu'au milieu d'un mot. Ce qui s'affiche dans une page de
-     résultats est ce qui décide du clic : une phrase tronquée à « app… » y
-     ressemble à une négligence. */
-  const texte = descriptionAffichee(b, locale).replace(/\s+/g, ' ').trim();
-  const coupe = texte.length > 155 ? `${texte.slice(0, 155).replace(/[\s,;:.]+\S*$/, '')}…` : texte;
-  const lieu = [b.quartier, b.ville].filter(Boolean).join(', ');
-  const defaut =
-    locale === 'en'
-      ? `${b.nom}, a serviced apartment in ${lieu}, run like a five-star hotel by IB Signature.`
-      : `${b.nom}, appartement tenu comme un hôtel cinq étoiles par IB Signature, à ${lieu}.`;
-
+  /* Le titre et la description se génèrent à partir des champs de la fiche
+     (lot SEO du 7 décembre 2026) : le texte de l'annonce, qu'on reprenait,
+     mêlait l'anglais et le français et répétait le quartier dans le titre.
+     Chaque fiche a désormais les siens, dans la langue de la page. */
+  const langue = locale === 'en' ? 'en' : 'fr';
   return metaCommune(
     locale,
     `/logements/${b.slug}`,
-    `${b.nom} - ${lieu} · IB Signature`,
-    coupe || defaut,
+    titreFiche(b, langue),
+    descriptionFiche(b, langue),
     b.photos[0]
   );
 }

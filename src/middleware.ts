@@ -79,7 +79,8 @@ export function middleware(requete: NextRequest) {
   const canonique = redirectionCanonique(
     hote(requete.headers),
     requete.nextUrl.pathname,
-    requete.nextUrl.search
+    requete.nextUrl.search,
+    requete.headers.get('x-forwarded-proto') || ''
   );
   if (canonique) return NextResponse.redirect(canonique, 308);
 
@@ -97,7 +98,7 @@ export function middleware(requete: NextRequest) {
   if (nouveauChemin) {
     const cible = new URL(nouveauChemin, requete.url);
     cible.search = requete.nextUrl.search;
-    return NextResponse.redirect(cible, 301);
+    return NextResponse.redirect(cible, 308);
   }
 
   const action = requete.headers.get('next-action');
