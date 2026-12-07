@@ -9,7 +9,7 @@
  * créée : Amine ne l'a pas validée.
  */
 
-import { dureeMoyenne, nuitees, pourcentLong, VALEURS } from './chiffres-proprietaires';
+import { dureeMoyenne, pourcentLong, VALEURS } from './chiffres-proprietaires';
 
 export type Langue = 'fr' | 'en';
 
@@ -209,7 +209,7 @@ export function textesGuide(l: Langue) {
           id: 'qui-loue',
           titre: 'Qui loue à Casablanca',
           paragraphes: [
-            `Chez IB Signature, nous avons accueilli des voyageurs de ${VALEURS.nationalites} nationalités, pour ${nuitees('fr')} nuitées. Un séjour dure en moyenne ${dureeMoyenne('fr')} nuits, et ${pourcentLong('fr')} des nuitées viennent de séjours d'au moins 28 nuits : missions de plusieurs semaines, mutations, Marocains de retour pour l'été ou les fêtes. Cette demande de moyenne durée est une particularité de Casablanca : elle remplit les mois où les touristes sont rares.`,
+            `Chez IB Signature, nous avons accueilli des voyageurs de ${VALEURS.nationalites} nationalités. Un séjour dure en moyenne ${dureeMoyenne('fr')} nuits, et ${pourcentLong('fr')} des nuitées viennent de séjours d'au moins 28 nuits : missions de plusieurs semaines, mutations, Marocains de retour pour l'été ou les fêtes. Cette demande de moyenne durée est une particularité de Casablanca : elle remplit les mois où les touristes sont rares.`,
           ],
           note: 'chiffres',
         },
@@ -267,7 +267,7 @@ export function textesGuide(l: Langue) {
           id: 'who-rents',
           titre: 'Who rents in Casablanca',
           paragraphes: [
-            `At IB Signature, we have welcomed guests of ${VALEURS.nationalites} nationalities, over ${nuitees('en')} nights. A stay lasts ${dureeMoyenne('en')} nights on average, and ${pourcentLong('en')} of nights come from stays of 28 nights or more: assignments of several weeks, relocations, Moroccans home for the summer or the holidays. This mid-term demand is a feature of Casablanca: it fills the months when tourists are scarce.`,
+            `At IB Signature, we have welcomed guests of ${VALEURS.nationalites} nationalities. A stay lasts ${dureeMoyenne('en')} nights on average, and ${pourcentLong('en')} of nights come from stays of 28 nights or more: assignments of several weeks, relocations, Moroccans home for the summer or the holidays. This mid-term demand is a feature of Casablanca: it fills the months when tourists are scarce.`,
           ],
           note: 'chiffres',
         },

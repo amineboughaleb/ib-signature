@@ -7,7 +7,6 @@ import DonneesStructurees from '@/components/DonneesStructurees';
 
 import { jsonFaq, metaCommune } from '@/lib/seo';
 import Link from 'next/link';
-import { CHIFFRES, dateDesChiffres } from '@/lib/chiffres-proprietaires';
 import { etatDesPages } from '@/lib/quartiers-serveur';
 import { cheminQuartier } from '@/lib/quartiers';
 import { CHEMIN_CONCIERGERIE } from '@/lib/proprietaires-casablanca';
@@ -170,27 +169,11 @@ export default async function Proprietaires({ params }: { params: Promise<{ loca
         </div>
       </section>
 
-      {/* ---------- IB Signature en chiffres, et où nous gérons (lot SEO du 7 décembre 2026) ----------
-          Les chiffres viennent d'une seule constante, avec leur date. Les noms
-          de quartier qui ont une page indexable deviennent des liens vers elle. */}
-      <section className="section-tight en-chiffres">
-        <div className="wrap">
-          <hr className="filet-or" />
-          <h2 style={{ marginTop: 14, marginBottom: 28 }}>{t('po_chiffres_titre')}</h2>
-          <div className="grid3">
-            {CHIFFRES.map((c) => (
-              <div key={c.fr} className="chiffre">
-                <b>{c.valeur[langue]}</b>
-                <span className="small muted">{c[langue]}</span>
-              </div>
-            ))}
-          </div>
-          <p className="small muted" style={{ marginTop: 18 }}>
-            {dateDesChiffres(langue)}
-          </p>
-        </div>
-      </section>
-
+      {/* ---------- Où nous gérons (lot SEO du 7 décembre 2026) ----------
+          Les noms de quartier qui ont une page indexable deviennent des liens
+          vers elle. La section « IB Signature en chiffres » est retirée :
+          aucun chiffre d'activité sur le site public (décision d'Amine,
+          7 décembre 2026). */}
       <section className="section-tight ou-nous-gerons">
         <div className="wrap">
           <hr className="filet-or" />
