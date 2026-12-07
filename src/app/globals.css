@@ -1788,3 +1788,20 @@ textarea { resize: vertical; min-height: 120px; }
 .accroche-ligne { font-family: var(--titre); font-size: 20px; line-height: 1.35; margin: -4px 0 18px; color: var(--sourd); }
 .accueil-lien-suite { margin: 28px 0 0; }
 .accueil-proprio { padding-top: 8px; padding-bottom: 72px; }
+
+/* ---------- Pages propriétaires par ville et guide (7 décembre 2026) ---------- */
+.tableau-defile { overflow-x: auto; }
+.tableau-quartiers { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 520px; }
+.tableau-quartiers th,
+.tableau-quartiers td { text-align: left; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--filet); vertical-align: top; }
+.tableau-quartiers thead th { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sourd); font-weight: 600; }
+.tableau-quartiers tbody th { font-weight: 600; color: var(--encre); }
+.guide-proprietaire h1 { margin-top: 14px; }
+.guide-section { margin-top: 40px; }
+.guide-section h2 { margin-bottom: 16px; }
+.guide-section p, .guide-section li { font-size: 17px; line-height: 1.65; max-width: 68ch; }
+.guide-section ul { padding-left: 20px; display: grid; gap: 10px; }
+.quartier-proprio { margin-top: 28px; }
+/* Dans le tableau, un quartier avec page reste lisible comme les autres : le lien se voit au souligné. */
+.tableau-quartiers .lien { text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: inherit; }
+.guide-section p.small { font-size: 13px; }

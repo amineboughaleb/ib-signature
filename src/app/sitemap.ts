@@ -3,6 +3,7 @@ import { vitrine } from '@/lib/biens';
 import { LANGUES, PAGES, origine } from '@/lib/seo';
 import { TEXTES_DU, cheminQuartier, cheminVille, type Langue } from '@/lib/quartiers';
 import { etatDesPages } from '@/lib/quartiers-serveur';
+import { CHEMIN_CONCIERGERIE, CHEMIN_GUIDE, GUIDE_DU, PAGE_DU } from '@/lib/proprietaires-casablanca';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,5 +72,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   });
 
-  return [...fixes, ...fiches, ...quartiers];
+  /* La conciergerie à Casablanca et le guide du propriétaire (7 décembre
+     2026) : une adresse par langue, chacune avec ses deux traductions. */
+  const proprietaires = [
+    { chemins: CHEMIN_CONCIERGERIE, date: PAGE_DU, priorite: 0.8 },
+    { chemins: CHEMIN_GUIDE, date: GUIDE_DU, priorite: 0.6 },
+  ].flatMap((p) => {
+    const alternates = { languages: Object.fromEntries((LANGUES as readonly Langue[]).map((l) => [l, `${base}/${l}${p.chemins[l]}`])) };
+    return (LANGUES as readonly Langue[]).map((l) => ({
+      url: `${base}/${l}${p.chemins[l]}`,
+      lastModified: p.date,
+      changeFrequency: 'monthly' as const,
+      priority: p.priorite,
+      alternates,
+    }));
+  });
+
+  return [...fixes, ...fiches, ...quartiers, ...proprietaires];
 }

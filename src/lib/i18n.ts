@@ -125,7 +125,7 @@ const fr: Dico = {
      quatre mots ce qui distingue la maison d'un gestionnaire ordinaire. */
   po_sur: 'Propriétaires',
   /* Lot SEO du 7 décembre 2026 : ce que cherche un propriétaire, en titre et en H1. */
-  po_meta_titre: 'Conciergerie Airbnb à Casablanca et Marrakech · IB Signature',
+  po_meta_titre: 'Conciergerie Airbnb et gestion locative courte durée au Maroc · IB Signature',
   po_meta_desc:
     'Conciergerie de location courte durée à Casablanca et Marrakech : prix dynamiques, ménage et linge hôteliers, reporting mensuel. Audit gratuit, réponse sous 48 heures.',
   po_h1: 'Conciergerie Airbnb à Casablanca et Marrakech',
@@ -445,7 +445,7 @@ const en: Dico = {
   fiche_autres: 'Our other addresses',
 
   po_sur: 'Owners',
-  po_meta_titre: 'Airbnb property management in Casablanca and Marrakech · IB Signature',
+  po_meta_titre: 'Airbnb and short-term rental management in Morocco · IB Signature',
   po_meta_desc:
     'Short-term rental management in Casablanca and Marrakech: dynamic pricing, hotel-grade cleaning and linen, monthly reporting. Free audit, reply within 48 hours.',
   po_h1: 'Airbnb property management in Casablanca and Marrakech',

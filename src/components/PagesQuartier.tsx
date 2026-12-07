@@ -11,6 +11,7 @@ import {
 } from '@/lib/quartiers';
 import { etatDesPages, prixMinimum, type EtatQuartier, type EtatVille } from '@/lib/quartiers-serveur';
 import CarteBien from './CarteBien';
+import { CHEMIN_CONCIERGERIE, phraseProprietaireQuartier } from '@/lib/proprietaires-casablanca';
 import DonneesStructurees from './DonneesStructurees';
 
 /**
@@ -289,6 +290,14 @@ export async function PageQuartier({ langue, villeCle, quartierCle }: { langue: 
         texte={paragraphes(quartier.ref.texte[langue], quartier.biens.length)}
       />
       <Grille langue={langue} titre={m.tousQuartier(quartier)} biens={quartier.biens} />
+      {/* Pour les propriétaires du quartier (pages conciergerie par ville, 7 décembre 2026). */}
+      {villeCle === 'casablanca' && (
+        <p className="wrap quartier-proprio">
+          <Link href={`/${langue}${CHEMIN_CONCIERGERIE[langue]}`} className="lien">
+            {phraseProprietaireQuartier(langue)} <span aria-hidden="true">→</span>
+          </Link>
+        </p>
+      )}
       <div style={{ height: 96 }} />
       <Quartiers langue={langue} ville={ville} titre={m.autres} sauf={quartierCle} />
     </>

@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { CHIFFRES, dateDesChiffres } from '@/lib/chiffres-proprietaires';
 import { etatDesPages } from '@/lib/quartiers-serveur';
 import { cheminQuartier } from '@/lib/quartiers';
+import { CHEMIN_CONCIERGERIE } from '@/lib/proprietaires-casablanca';
 import type { ReactNode } from 'react';
 
 /* Les noms de quartier du texte « Où nous gérons », et la page qui leur correspond. */
@@ -96,6 +97,9 @@ export default async function Proprietaires({ params }: { params: Promise<{ loca
     const q = casa?.quartiers.find((x) => x.ref.cle === cle);
     if (casa && q && q.statut[langue] === 'indexable') liensQuartiers.set(nom, `/${langue}${cheminQuartier(langue, casa.ref.cle, cle)}`);
   }
+  /* « Casablanca » mène à la page de la conciergerie dans la ville (pages
+     conciergerie par ville, 7 décembre 2026). Marrakech n'a pas encore la sienne. */
+  liensQuartiers.set('Casablanca', `/${langue}${CHEMIN_CONCIERGERIE[langue]}`);
 
   const constat = [
     { n: '01', t: t('po_pb1_t'), p: t('po_pb1_p') },
@@ -173,7 +177,7 @@ export default async function Proprietaires({ params }: { params: Promise<{ loca
         <div className="wrap">
           <hr className="filet-or" />
           <h2 style={{ marginTop: 14, marginBottom: 28 }}>{t('po_chiffres_titre')}</h2>
-          <div className="grid4">
+          <div className="grid3">
             {CHIFFRES.map((c) => (
               <div key={c.fr} className="chiffre">
                 <b>{c.valeur[langue]}</b>

@@ -2552,6 +2552,41 @@ if (!mdp) {
     check('  le titre de l\'accueil suit la langue', !/Conciergerie/i.test(titre), titre);
   }
 
+  /* La conciergerie à Casablanca et le guide du propriétaire (pages
+     conciergerie par ville, 7 décembre 2026) : quatre adresses, deux par
+     langue, avec leurs balises, leurs données structurées, le tableau des
+     quartiers calculé depuis le catalogue, et leur place dans le site. */
+  {
+    const PAGES_PROPRIO = [
+      { url: '/fr/conciergerie-airbnb/casablanca', autre: '/en/airbnb-management/casablanca', h1: 'Conciergerie Airbnb à Casablanca', types: ['Service', 'FAQPage', 'BreadcrumbList'], tableau: true },
+      { url: '/en/airbnb-management/casablanca', autre: '/fr/conciergerie-airbnb/casablanca', h1: 'Airbnb property management in Casablanca', types: ['Service', 'FAQPage', 'BreadcrumbList'], tableau: true },
+      { url: '/fr/guides/location-courte-duree-casablanca', autre: '/en/guides/short-term-rental-casablanca', h1: 'Louer son appartement en courte durée à Casablanca', types: ['Article', 'BreadcrumbList'], tableau: true },
+      { url: '/en/guides/short-term-rental-casablanca', autre: '/fr/guides/location-courte-duree-casablanca', h1: 'Renting out your apartment short-term in Casablanca', types: ['Article', 'BreadcrumbList'], tableau: true },
+    ];
+    check('pages propriétaires par ville et guide', true);
+    for (const x of PAGES_PROPRIO) {
+      const r = await fetch(`${B}${x.url}`);
+      const h = await r.text();
+      const blocs = [...h.matchAll(/application\/ld\+json">(.*?)<\/script>/gs)].map((m) => { try { return JSON.parse(m[1]); } catch { return null; } }).filter(Boolean);
+      const visible = h.replace(/<script[\s\S]*?<\/script>/g, '');
+      check(`  ${x.url} répond`, r.status === 200, String(r.status));
+      check(`    son H1`, new RegExp(`<h1[^>]*>${x.h1}</h1>`).test(h.replace(/&#x27;|&#39;/g, "'")));
+      check(`    canonique et traduction`, h.includes(`rel="canonical" href="${B.replace(/\/$/, '')}${x.url}"`) || /rel="canonical"/.test(h) && h.includes(x.url) && h.includes(x.autre));
+      check(`    indexable`, !/<meta name="robots" content="noindex/.test(h));
+      check(`    données structurées`, x.types.every((t) => blocs.some((b) => b['@type'] === t)), blocs.map((b) => b['@type']).join(', '));
+      if (x.tableau) check(`    le tableau des quartiers`, (visible.match(/<tr>/g) || []).length >= 2, `${(visible.match(/<tr>/g) || []).length - 1} ligne(s)`);
+      check(`    ni Staytle ni tiret cadratin`, !/staytle/i.test(visible) && !visible.includes('\u2014'));
+      const croise = await fetch(`${B}${x.autre.startsWith('/fr') ? x.url.replace(/^\/en/, '/fr') : x.url.replace(/^\/fr/, '/en')}`, { redirect: 'manual' });
+      check(`    langue croisée renvoyée en 308`, croise.status === 308 && (croise.headers.get('location') || '').endsWith(x.autre), `${croise.status} ${croise.headers.get('location') || ''}`);
+    }
+    const plan = await (await fetch(`${B}/sitemap.xml`)).text();
+    check('  les quatre adresses sont dans le plan du site', PAGES_PROPRIO.every((x) => plan.includes(`${x.url}</loc>`)));
+    const po = await (await fetch(`${B}/fr/proprietaires`)).text();
+    check('  la page propriétaires mène à la conciergerie Casablanca', po.includes('href="/fr/conciergerie-airbnb/casablanca"'));
+    check('  le pied de page mène au guide', po.includes('href="/fr/guides/location-courte-duree-casablanca"'));
+    check('  le titre de la page propriétaires ne vise plus Casablanca seule', /Conciergerie Airbnb et gestion locative courte durée au Maroc/.test(po));
+  }
+
   /* La FAQ des proprietaires, balisee. Douze questions-reponses redigees,
      exactement le format que Google reprend en resultat enrichi et qu'un
      assistant cite mot pour mot - et rien ne le disait. */

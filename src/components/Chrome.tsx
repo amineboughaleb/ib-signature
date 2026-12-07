@@ -1,3 +1,4 @@
+import { CHEMIN_CONCIERGERIE, CHEMIN_GUIDE } from '@/lib/proprietaires-casablanca';
 import Link from 'next/link';
 import { getT } from '@/lib/i18n';
 import Barre from './Barre';
@@ -98,6 +99,8 @@ export async function Pied({ locale }: { locale: string }) {
             <div>
               <div className="surtitre">{t('nav_proprietaires')}</div>
               <Link href={`/${locale}/proprietaires`}>{t('prop_cta')}</Link>
+              <Link href={`/${locale}${CHEMIN_CONCIERGERIE[langue]}`}>{langue === 'en' ? 'Airbnb management Casablanca' : 'Conciergerie Airbnb Casablanca'}</Link>
+              <Link href={`/${locale}${CHEMIN_GUIDE[langue]}`}>{langue === 'en' ? "Owner's guide" : 'Guide du propriétaire'}</Link>
               <Link href={`/${locale}/contact`}>{t('nav_contact_page')}</Link>
             </div>
             <div>

@@ -1,3 +1,4 @@
+import { CHEMIN_GUIDE } from '@/lib/proprietaires-casablanca';
 import { getT } from '@/lib/i18n';
 import { photosAccroche, vitrine, type Bien } from '@/lib/biens';
 import Link from 'next/link';
@@ -206,6 +207,13 @@ export default async function Accueil({ params }: { params: Promise<{ locale: st
               <Link href={`/${locale}/proprietaires`} className="btn" style={{ marginTop: 10 }}>
                 {t('acc_proprio_cta')}
               </Link>
+              {/* Le guide du propriétaire (pages conciergerie par ville, 7 décembre 2026). */}
+              <p className="small" style={{ marginTop: 16, marginBottom: 0 }}>
+                <Link href={`/${locale}${CHEMIN_GUIDE[langue]}`} className="lien">
+                  {langue === 'en' ? 'Read our guide: renting out your apartment short-term in Casablanca' : 'Lire notre guide : louer son appartement en courte durée à Casablanca'}{' '}
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </p>
             </div>
           </div>
         </div>
