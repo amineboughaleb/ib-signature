@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { demanderAuditAction, type EtatAudit } from '@/app/actions';
 import { getT } from '@/lib/i18n';
+import ChampsAntiRobot from '@/components/ChampsAntiRobot';
 
 function Envoyer({ libelle }: { libelle: string }) {
   const { pending } = useFormStatus();
@@ -43,6 +44,7 @@ export default function FormulaireAudit({ locale }: { locale: string }) {
   return (
     <form action={action} className="card card-pad">
       <input type="hidden" name="locale" value={locale} />
+      <ChampsAntiRobot />
       <hr className="filet-or" />
       <h3 style={{ marginBottom: 6 }}>{t('po_form_titre')}</h3>
       <p className="muted small" style={{ marginBottom: 24 }}>

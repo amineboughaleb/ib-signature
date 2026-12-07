@@ -18,6 +18,7 @@ import { MARQUE } from '@/lib/marque';
 import { bien } from '@/lib/biens';
 import { echeance, optionsPaiement } from '@/lib/reservation';
 import { nuitsEntre } from '@/lib/dates';
+import { raisonRobot } from '@/lib/antispam';
 
 export type EtatAudit = { ok?: string; error?: string } | null;
 
@@ -50,6 +51,10 @@ export async function demanderAuditAction(_prev: EtatAudit, form: FormData): Pro
 
   if (!a.nom || !a.telephone) return { error: t('po_erreur') };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email)) return { error: t('po_erreur') };
+
+  /* Un robot reçoit le même remerciement, sans rien enregistrer ni envoyer
+     (7 décembre 2026, voir lib/antispam.ts). */
+  if (await raisonRobot('audit', form, { courts: [a.nom, a.telephone, a.ville], long: a.message })) return { ok: t('po_merci') };
 
   const id = enregistrerAudit(a);
 
@@ -103,6 +108,9 @@ export async function envoyerMessageAction(_prev: EtatMessage, form: FormData): 
 
   if (!m.nom || !m.message) return { error: t('ct_erreur') };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email)) return { error: t('ct_erreur') };
+
+  /* Même filtre que la demande d'audit (7 décembre 2026). */
+  if (await raisonRobot('contact', form, { courts: [m.nom, m.telephone], long: m.message })) return { ok: t('ct_merci') };
 
   const id = enregistrerMessage(m);
 
