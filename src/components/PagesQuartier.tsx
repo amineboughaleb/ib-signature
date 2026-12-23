@@ -13,6 +13,9 @@ import { etatDesPages, prixMinimum, type EtatQuartier, type EtatVille } from '@/
 import CarteBien from './CarteBien';
 import { CHEMIN_CONCIERGERIE, phraseProprietaireQuartier } from '@/lib/proprietaires-casablanca';
 import DonneesStructurees from './DonneesStructurees';
+import TableTrajets from './TableTrajets';
+import { CHEMIN_GUIDE_AFFAIRES } from '@/lib/guide-affaires';
+import { QUARTIERS_AVEC_TRAJETS } from '@/lib/trajets';
 
 /**
  * Les pages ville et quartier (spécification du 26 octobre 2026).
@@ -252,6 +255,14 @@ export async function PageVille({ langue, villeCle }: { langue: Langue; villeCle
       <DonneesStructurees donnees={jsonListe(langue, m.h1Ville(ville), ville.biens)} />
       <Fil langue={langue} elements={[filElements[0], { nom: ville.ref.nom[langue] }]} />
       <Tete langue={langue} h1={m.h1Ville(ville)} biens={ville.biens} texte={paragraphes(ville.ref.texte[langue], ville.biens.length)} />
+      {/* Le guide « Voyage d'affaires » (22 décembre 2026), après les trois paragraphes de la ville. */}
+      {villeCle === 'casablanca' && (
+        <p className="wrap quartier-proprio guide-affaires-lien">
+          <Link href={`/${langue}${CHEMIN_GUIDE_AFFAIRES[langue]}`} className="lien">
+            {langue === 'en' ? 'Business trip: where to stay' : "Voyage d'affaires : où loger"} <span aria-hidden="true">→</span>
+          </Link>
+        </p>
+      )}
       <Quartiers langue={langue} ville={ville} titre={m.quartiers} />
       <div style={{ height: 64 }} />
       <Grille langue={langue} titre={m.tousVille(ville)} biens={ville.biens} />
@@ -289,6 +300,18 @@ export async function PageQuartier({ langue, villeCle, quartierCle }: { langue: 
         biens={quartier.biens}
         texte={paragraphes(quartier.ref.texte[langue], quartier.biens.length)}
       />
+      {/* Les trajets mesurés (22 décembre 2026), entre le texte du quartier et ses appartements. */}
+      {villeCle === 'casablanca' && QUARTIERS_AVEC_TRAJETS.includes(quartierCle) && (
+        <section className="wrap quartier-trajets">
+          <h2 className="quartier-sous-titre">{langue === 'en' ? `Getting around from ${quartier.ref.nom.en}` : `Trajets depuis ${quartier.ref.nom.fr}`}</h2>
+          <TableTrajets langue={langue} quartiers={[quartierCle]} />
+          <p style={{ marginTop: 8 }}>
+            <Link href={`/${langue}${CHEMIN_GUIDE_AFFAIRES[langue]}`} className="lien">
+              {langue === 'en' ? 'Business trip: where to stay in Casablanca' : "Voyage d'affaires : où loger à Casablanca"} <span aria-hidden="true">→</span>
+            </Link>
+          </p>
+        </section>
+      )}
       <Grille langue={langue} titre={m.tousQuartier(quartier)} biens={quartier.biens} />
       {/* Pour les propriétaires du quartier (pages conciergerie par ville, 7 décembre 2026). */}
       {villeCle === 'casablanca' && (

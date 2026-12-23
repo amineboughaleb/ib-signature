@@ -1805,3 +1805,15 @@ textarea { resize: vertical; min-height: 120px; }
 /* Dans le tableau, un quartier avec page reste lisible comme les autres : le lien se voit au souligné. */
 .tableau-quartiers .lien { text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: inherit; }
 .guide-section p.small { font-size: 13px; }
+
+/* Lot du 22 décembre 2026 : trajets mesurés et guide « Voyage d'affaires ». */
+.tableau-trajets td { white-space: nowrap; }
+.quartier-trajets { margin-bottom: 48px; }
+.quartier-trajets .quartier-sous-titre { margin-bottom: 16px; }
+.guide-affaires .lead { margin-top: 12px; }
+.guide-sommaire-affaires { margin: 28px 0 8px; }
+.guide-sommaire-affaires ol { margin: 8px 0 0; padding-left: 20px; }
+.guide-sommaire-affaires li { margin: 4px 0; }
+.guide-affaires .guide-section { scroll-margin-top: 110px; }
+.guide-affaires li .lien { display: inline; padding-bottom: 0; text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: inherit; color: inherit; text-decoration: underline; text-decoration-color: var(--accent-voile); text-underline-offset: 3px; border-bottom: 0; }
+.guide-affaires .guide-sommaire-affaires li .lien { color: var(--accent); }

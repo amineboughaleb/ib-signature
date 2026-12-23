@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start -p 3100",
     "verifier": "node scripts/verifier.mjs",
+    "test:voyage-affaires": "node scripts/test-voyage-affaires.mjs",
     "photos": "node scripts/importer-photos.mjs",
     "photos-locales": "node scripts/photos-locales.mjs",
     "staytle": "node scripts/depuis-staytle.mjs"
