@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { NotePaiementEuros } from '@/components/Devise';
 import { notFound } from 'next/navigation';
 import { estLocale, getT } from '@/lib/i18n';
 import { bien } from '@/lib/biens';
@@ -134,6 +135,8 @@ export default async function Reserver({
       <p className="hint" style={{ marginTop: 10 }}>
         {t('res_ttc')}
       </p>
+      {/* Devise d'affichage (23 décembre 2026) : ici, tout reste dans la devise du paiement. */}
+      <NotePaiementEuros langue={locale} devisePaiement={devise} />
     </div>
   );
 

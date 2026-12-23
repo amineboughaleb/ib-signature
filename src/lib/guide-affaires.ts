@@ -13,6 +13,7 @@
 
 import { HOTELS, HOTELS_RELEVE } from './hotels-reference';
 import { TRAJETS_RELEVE, dateEnLettres, type Langue } from './trajets';
+import { jetonPrix } from './devises';
 
 export const CHEMIN_GUIDE_AFFAIRES: Record<Langue, string> = {
   fr: '/guides/voyage-affaires-casablanca',
@@ -92,19 +93,23 @@ export function textesGuideAffaires(langue: Langue) {
       };
 }
 
-/** « à partir de 900 MAD la nuit » ; « from MAD 900 a night » (la devise du compte). */
-function ecrirePrix(p: Prix, langue: Langue): string {
-  const n = p.prix.toLocaleString(langue === 'fr' ? 'fr-FR' : 'en-GB');
-  return langue === 'fr' ? `${n} ${p.devise}` : `${p.devise} ${n}`;
+/**
+ * Un prix d'appel : marqué d'un jeton pour la page (le navigateur l'écrit dans
+ * la devise choisie, 23 décembre 2026), écrit en clair dans sa devise
+ * d'origine pour `FAQPage`.
+ */
+function ecrirePrix(p: Prix, langue: Langue, jetons: boolean): string {
+  if (jetons) return jetonPrix(p.prix, p.devise);
+  return `${p.prix.toLocaleString(langue === 'fr' ? 'fr-FR' : 'en-GB').replace(/[\u202f\u00a0]/g, ' ')} ${p.devise}`;
 }
 
 const nombre = (n: number, langue: Langue) => n.toLocaleString(langue === 'fr' ? 'fr-FR' : 'en-GB');
 
-export function sectionsGuideAffaires(langue: Langue, prix: PrixAffaires, liens: LiensQuartiers): Section[] {
+export function sectionsGuideAffaires(langue: Langue, prix: PrixAffaires, liens: LiensQuartiers, jetons = false): Section[] {
   const fr = langue === 'fr';
   const racineTriangle = plusBas(prix.racine, prix.triangle);
   const dePrix = (p: Prix | null, debutFr: string, debutEn: string) =>
-    p ? (fr ? ` ${debutFr} ${ecrirePrix(p, 'fr')} la nuit.` : ` ${debutEn} ${ecrirePrix(p, 'en')} a night.`) : '';
+    p ? (fr ? ` ${debutFr} ${ecrirePrix(p, 'fr', jetons)} la nuit.` : ` ${debutEn} ${ecrirePrix(p, 'en', jetons)} a night.`) : '';
 
   const s1: Bloc[] = fr
     ? [
@@ -211,19 +216,19 @@ export function sectionsGuideAffaires(langue: Langue, prix: PrixAffaires, liens:
     {
       genre: 'hotels',
       colonnes: fr ? ['Hôtel', 'Quartier', 'La nuit'] : ['Hotel', 'Neighbourhood', 'Per night'],
-      lignes: HOTELS.map((h) => [h.nom, h.quartier, fr ? `${nombre(h.nuit, 'fr')} MAD` : `MAD ${nombre(h.nuit, 'en')}`]),
+      lignes: HOTELS.map((h) => [h.nom, h.quartier, jetons ? jetonPrix(h.nuit, 'MAD') : fr ? `${nombre(h.nuit, 'fr')} MAD` : `MAD ${nombre(h.nuit, 'en')}`]),
     },
     {
       genre: 'note',
       texte: fr
-        ? 'Source : Google Hotels. Prix indicatifs, hors taxe de séjour, variables selon la date.'
-        : 'Source: Google Hotels. Indicative prices, excluding tourist tax, varying with the date.',
+        ? 'Source : Google Hotels, prix relevés en dirhams. Prix indicatifs, hors taxe de séjour, variables selon la date ; convertis au taux du jour dans la devise choisie.'
+        : 'Source: Google Hotels, prices recorded in dirhams. Indicative prices, excluding tourist tax, varying with the date; converted at the daily rate into the chosen currency.',
     },
     {
       genre: 'p',
       texte: fr
-        ? `${prix.casablanca ? `Chez IB Signature, les appartements de Casablanca se louent à partir de ${ecrirePrix(prix.casablanca, 'fr')} la nuit. ` : ''}Pour une ou deux nuits, l'hôtel reste pratique : réception, petit-déjeuner, ménage chaque jour. Dès trois ou quatre nuits, l'appartement prend l'avantage : une chambre séparée du salon pour travailler ou recevoir un appel, une cuisine pour ne pas dîner au restaurant chaque soir, et le linge hôtelier et le ménage professionnel compris.`
-        : `${prix.casablanca ? `At IB Signature, apartments in Casablanca start from ${ecrirePrix(prix.casablanca, 'en')} a night. ` : ''}For one or two nights, a hotel remains convenient: reception, breakfast, daily housekeeping. From three or four nights, the apartment takes the lead: a bedroom separate from the living room to work or take a call, a kitchen so you do not eat out every evening, and hotel-grade linen and professional cleaning included.`,
+        ? `${prix.casablanca ? `Chez IB Signature, les appartements de Casablanca se louent à partir de ${ecrirePrix(prix.casablanca, 'fr', jetons)} la nuit. ` : ''}Pour une ou deux nuits, l'hôtel reste pratique : réception, petit-déjeuner, ménage chaque jour. Dès trois ou quatre nuits, l'appartement prend l'avantage : une chambre séparée du salon pour travailler ou recevoir un appel, une cuisine pour ne pas dîner au restaurant chaque soir, et le linge hôtelier et le ménage professionnel compris.`
+        : `${prix.casablanca ? `At IB Signature, apartments in Casablanca start from ${ecrirePrix(prix.casablanca, 'en', jetons)} a night. ` : ''}For one or two nights, a hotel remains convenient: reception, breakfast, daily housekeeping. From three or four nights, the apartment takes the lead: a bedroom separate from the living room to work or take a call, a kitchen so you do not eat out every evening, and hotel-grade linen and professional cleaning included.`,
     },
   ];
 

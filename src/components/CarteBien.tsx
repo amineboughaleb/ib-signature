@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getT } from '@/lib/i18n';
 import type { Bien } from '@/lib/biens';
 import VignettePhotos from './VignettePhotos';
+import { Prix } from './Devise';
 
 /**
  * La carte d'un appartement.
@@ -77,17 +78,15 @@ export default function CarteBien({
             <span className="bien-prix">
               <span className="surtitre">{nuits ? t('bien_total', { n: nuits }) : t('bien_apd')}</span>
               <b>
-                {sejour.total.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB', {
-                  maximumFractionDigits: 0,
-                })}{' '}
-                {sejour.devise || b.devise || ''}
+                {/* Dans la devise choisie par le visiteur (23 décembre 2026). */}
+                <Prix montant={sejour.total} devise={sejour.devise || b.devise || 'EUR'} langue={locale} />
               </b>
             </span>
           ) : b.prixDepuis ? (
             <span className="bien-prix">
               <span className="surtitre">{t('bien_apd')}</span>
               <b>
-                {b.prixDepuis.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB')} {b.devise || ''}
+                <Prix montant={b.prixDepuis} devise={b.devise || 'EUR'} langue={locale} />
               </b>
               <span className="small muted">{t('bien_nuit')}</span>
             </span>

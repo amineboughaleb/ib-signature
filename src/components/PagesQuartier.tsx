@@ -14,6 +14,8 @@ import CarteBien from './CarteBien';
 import { CHEMIN_CONCIERGERIE, phraseProprietaireQuartier } from '@/lib/proprietaires-casablanca';
 import DonneesStructurees from './DonneesStructurees';
 import TableTrajets from './TableTrajets';
+import { TexteDevise } from './Devise';
+import { jetonPrix } from '@/lib/devises';
 import { CHEMIN_GUIDE_AFFAIRES } from '@/lib/guide-affaires';
 import { QUARTIERS_AVEC_TRAJETS } from '@/lib/trajets';
 
@@ -33,7 +35,8 @@ import { QUARTIERS_AVEC_TRAJETS } from '@/lib/trajets';
 
 type Mots = {
   n: (n: number) => string;
-  apd: (p: { prix: number; devise: string }) => string;
+  /* `jeton` : le prix est marqué pour s'écrire dans la devise choisie (affichage) ; sans, il reste en devise d'origine (métadonnées). */
+  apd: (p: { prix: number; devise: string; jeton?: boolean }) => string;
   h1Ville: (v: EtatVille) => string;
   h1Quartier: (q: EtatQuartier) => string;
   titreVille: (v: EtatVille) => string;
@@ -50,7 +53,7 @@ type Mots = {
 const MOTS: Record<Langue, Mots> = {
   fr: {
     n: (n) => `${n} appartement${n > 1 ? 's' : ''}`,
-    apd: (p) => `à partir de ${p.prix.toLocaleString('fr-FR')} ${p.devise} la nuit`,
+    apd: (p) => `à partir de ${p.jeton ? jetonPrix(p.prix, p.devise) : `${p.prix.toLocaleString('fr-FR')} ${p.devise}`} la nuit`,
     h1Ville: (v) => `Location d'appartements ${v.ref.dans.fr}`,
     h1Quartier: (q) => `Appartements à louer ${q.ref.dans.fr}`,
     titreVille: (v) => `Location d'appartements ${v.ref.dans.fr}, courte durée · IB Signature`,
@@ -71,7 +74,7 @@ const MOTS: Record<Langue, Mots> = {
   },
   en: {
     n: (n) => `${n} apartment${n > 1 ? 's' : ''}`,
-    apd: (p) => `from ${p.prix.toLocaleString('en-GB')} ${p.devise} a night`,
+    apd: (p) => `from ${p.jeton ? jetonPrix(p.prix, p.devise) : `${p.prix.toLocaleString('en-GB')} ${p.devise}`} a night`,
     h1Ville: (v) => `Apartments for rent ${v.ref.dans.en}`,
     h1Quartier: (q) => `Apartments for rent ${q.ref.dans.en}`,
     titreVille: (v) => `Apartments for rent ${v.ref.dans.en}, short stays · IB Signature`,
@@ -175,7 +178,9 @@ function Tete({ langue, h1, biens, texte }: { langue: Langue; h1: string; biens:
       <div className="wrap">
         <hr className="filet-or" />
         <h1>{h1}</h1>
-        <p className="surtitre quartier-chiffres">{[m.n(biens.length), p ? m.apd(p) : ''].filter(Boolean).join(' · ')}</p>
+        <p className="surtitre quartier-chiffres">
+          <TexteDevise langue={langue} texte={[m.n(biens.length), p ? m.apd({ prix: p.prix, devise: p.devise, jeton: true }) : ''].filter(Boolean).join(' · ')} />
+        </p>
         <div className="quartier-texte">
           {texte.map((t) => (
             <p key={t.slice(0, 40)}>{t}</p>
@@ -227,7 +232,9 @@ function Quartiers({
               <Link key={q.ref.cle} href={`/${langue}${cheminQuartier(langue, ville.ref.cle, q.ref.cle)}`} className="card card-pad quartier-carte">
                 <span className="quartier-carte-nom">{q.ref.nom[langue]}</span>
                 <span className="quartier-carte-accroche">{q.ref.accroche[langue]}</span>
-                <span className="small muted">{[m.n(q.biens.length), p ? m.apd(p) : ''].filter(Boolean).join(' · ')}</span>
+                <span className="small muted">
+                  <TexteDevise langue={langue} texte={[m.n(q.biens.length), p ? m.apd({ prix: p.prix, devise: p.devise, jeton: true }) : ''].filter(Boolean).join(' · ')} />
+                </span>
                 <span className="quartier-carte-lien">
                   {m.voir} <span aria-hidden="true">→</span>
                 </span>
@@ -354,7 +361,9 @@ export async function QuartiersAccueil({ langue, titre, tous }: { langue: Langue
               <Link key={q.ref.cle} href={`/${langue}${cheminQuartier(langue, ville.ref.cle, q.ref.cle)}`} className="card card-pad quartier-carte">
                 <span className="quartier-carte-nom">{q.ref.nom[langue]}</span>
                 <span className="quartier-carte-accroche">{q.ref.accroche[langue]}</span>
-                <span className="small muted">{[m.n(q.biens.length), p ? m.apd(p) : ''].filter(Boolean).join(' · ')}</span>
+                <span className="small muted">
+                  <TexteDevise langue={langue} texte={[m.n(q.biens.length), p ? m.apd({ prix: p.prix, devise: p.devise, jeton: true }) : ''].filter(Boolean).join(' · ')} />
+                </span>
                 <span className="quartier-carte-lien">
                   {m.voir} <span aria-hidden="true">→</span>
                 </span>

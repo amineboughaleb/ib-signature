@@ -9,6 +9,7 @@ import ChoixDates from '@/components/ChoixDates';
 import { sejoursMinimums } from '@/lib/lodgify';
 import { formatDate, nuitsEntre } from '@/lib/dates';
 import CarteBien from '@/components/CarteBien';
+import { NoteDevise, Prix } from '@/components/Devise';
 import { descriptionFiche, titreFiche } from '@/lib/textes-seo';
 import Mosaique from '@/components/Mosaique';
 import Carte from '@/components/Carte';
@@ -294,19 +295,18 @@ export default async function Fiche({
               <div className="reserver-prix">
                 <span className="surtitre">{nuits > 0 ? t('bien_total', { n: nuits }) : t('bien_apd')}</span>
                 <b>
-                  {options.devis.total.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB', {
-                    maximumFractionDigits: 0,
-                  })}{' '}
-                  {options.devis.devise || b.devise || ''}
+                  <Prix montant={options.devis.total} devise={options.devis.devise || b.devise || 'EUR'} langue={locale} />
                 </b>
+                <NoteDevise langue={locale} source={options.devis.devise || b.devise || 'EUR'} />
               </div>
             ) : b.prixDepuis ? (
               <div className="reserver-prix">
                 <span className="surtitre">{t('bien_apd')}</span>
                 <b>
-                  {b.prixDepuis.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB')} {b.devise || ''}
+                  <Prix montant={b.prixDepuis} devise={b.devise || 'EUR'} langue={locale} />
                 </b>
                 <span className="small muted">{t('bien_nuit')}</span>
+                <NoteDevise langue={locale} source={b.devise || 'EUR'} />
               </div>
             ) : (
               <div className="surtitre" style={{ marginBottom: 18 }}>

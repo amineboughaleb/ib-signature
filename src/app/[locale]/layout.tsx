@@ -5,6 +5,10 @@ import { estLocale } from '@/lib/i18n';
 import { Entete, Pied } from '@/components/Chrome';
 import { jsonMaison, metaCommune } from '@/lib/seo';
 import DonneesStructurees from '@/components/DonneesStructurees';
+import { cookies } from 'next/headers';
+import { FournisseurDevise } from '@/components/Devise';
+import { DEVISE_DEFAUT, TEMOIN_DEVISE, estDevise } from '@/lib/devises';
+import { declencherChange, tauxEnPlace } from '@/lib/change';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,6 +38,12 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!estLocale(locale)) notFound();
+  /* La devise d'affichage (23 décembre 2026) : celle du témoin, l'euro sinon.
+     Le relevé du jour part au passage s'il n'a pas encore été fait, sans que
+     la page l'attende. */
+  const choisie = (await cookies()).get(TEMOIN_DEVISE)?.value;
+  declencherChange();
+  const taux = tauxEnPlace();
   return (
     <html lang={locale}>
       <head>
@@ -48,9 +58,11 @@ export default async function LocaleLayout({
         <DonneesStructurees donnees={jsonMaison(locale)} />
       </head>
       <body>
-        <Entete locale={locale} />
-        <main>{children}</main>
-        <Pied locale={locale} />
+        <FournisseurDevise initiale={estDevise(choisie) ? choisie : DEVISE_DEFAUT} taux={taux}>
+          <Entete locale={locale} />
+          <main>{children}</main>
+          <Pied locale={locale} />
+        </FournisseurDevise>
       </body>
     </html>
   );

@@ -11,7 +11,7 @@ import ts from 'typescript';
 import { pathToFileURL } from 'node:url';
 
 const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'voyage-affaires-'));
-for (const nom of ['trajets', 'hotels-reference', 'guide-affaires']) {
+for (const nom of ['trajets', 'hotels-reference', 'devises', 'guide-affaires']) {
   const source = fs.readFileSync(new URL(`../src/lib/${nom}.ts`, import.meta.url), 'utf8');
   const js = ts
     .transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } })
@@ -20,6 +20,7 @@ for (const nom of ['trajets', 'hotels-reference', 'guide-affaires']) {
 }
 const T = await import(pathToFileURL(path.join(dossier, 'trajets.mjs')).href);
 const G = await import(pathToFileURL(path.join(dossier, 'guide-affaires.mjs')).href);
+const D = await import(pathToFileURL(path.join(dossier, 'devises.mjs')).href);
 
 let ok = 0;
 let ko = 0;
@@ -65,8 +66,8 @@ test('prix par quartier, Racine et Triangle d’Or au plus bas des deux', () => 
   assert.ok(l[1].endsWith('À partir de 900 MAD la nuit.'), l[1]);
   assert.ok(l[2].endsWith('À partir de 800 MAD la nuit.'), l[2]);
   const e = G.sectionsGuideAffaires('en', prix, {});
-  assert.ok(sp(e[1].blocs[1].items[0].map((x) => x.t).join('')).endsWith('IB Signature apartments from MAD 750 a night.'));
-  assert.ok(sp(e[2].blocs[3].texte).startsWith('At IB Signature, apartments in Casablanca start from MAD 750 a night.'));
+  assert.ok(sp(e[1].blocs[1].items[0].map((x) => x.t).join('')).endsWith('IB Signature apartments from 750 MAD a night.'));
+  assert.ok(sp(e[2].blocs[3].texte).startsWith('At IB Signature, apartments in Casablanca start from 750 MAD a night.'));
 });
 test('catalogue en repli : aucune phrase de prix IB Signature, page et FAQPage', () => {
   const s = G.sectionsGuideAffaires('fr', sansPrix, {});
@@ -95,11 +96,40 @@ test('dateModified, méta-descriptions, ni tiret cadratin ni autre marque', () =
     const d = G.textesGuideAffaires(l).description;
     assert.ok(d.length >= 70 && d.length <= 160, `${d.length}`);
   }
-  for (const f of ['trajets', 'hotels-reference', 'guide-affaires']) {
+  for (const f of ['trajets', 'hotels-reference', 'guide-affaires', 'devises']) {
     const t = fs.readFileSync(new URL(`../src/lib/${f}.ts`, import.meta.url), 'utf8');
     assert.ok(!t.includes('\u2014'), f);
     assert.ok(!new RegExp(['stay', 'tle'].join(''), 'i').test(t), f);
   }
+});
+
+console.log('Devises');
+const taux = { EUR: 1, MAD: 10.8, USD: 1.05 };
+test('conversion EUR vers MAD et USD, arrondie à l\'unité', () => {
+  assert.deepEqual(D.convertir(49, 'EUR', 'MAD', taux), { valeur: 529, devise: 'MAD', converti: true });
+  assert.deepEqual(D.convertir(49, 'EUR', 'USD', taux), { valeur: 51, devise: 'USD', converti: true });
+  assert.deepEqual(D.convertir(885, 'MAD', 'EUR', taux), { valeur: 82, devise: 'EUR', converti: true });
+  assert.equal(sp(D.prixEcrit(1180, 'MAD', 'MAD', taux, 'fr')), '1 180 MAD');
+});
+test('taux absent : le prix reste dans sa devise d\'origine', () => {
+  assert.deepEqual(D.convertir(49, 'EUR', 'MAD', { EUR: 1, MAD: 0, USD: 0 }), { valeur: 49, devise: 'EUR', converti: false });
+  assert.equal(D.prixEcrit(885, 'MAD', 'EUR', { EUR: 1 }, 'fr'), '885 MAD');
+});
+test('jetons : écrits dans la devise choisie, note « converti » seulement si converti', () => {
+  const t = `à partir de ${D.jetonPrix(49, 'EUR')} la nuit`;
+  assert.equal(D.ecrireJetons(t, 'EUR', taux, 'fr'), 'à partir de 49 EUR la nuit');
+  assert.equal(D.ecrireJetons(t, 'MAD', taux, 'fr'), 'à partir de 529 MAD la nuit');
+  assert.equal(D.jetonsConvertis(t, 'EUR', taux), false);
+  assert.equal(D.jetonsConvertis(t, 'MAD', taux), true);
+  assert.ok(!D.estDevise('GBP') && D.estDevise('MAD') && D.DEVISE_DEFAUT === 'EUR');
+});
+test('guide : prix et hôtels marqués dans la page, en clair dans FAQPage', () => {
+  const s = G.sectionsGuideAffaires('fr', prix, {}, true);
+  const hotels = s[2].blocs.find((b) => b.genre === 'hotels');
+  assert.ok(D.aDesJetons(hotels.lignes[0][2]));
+  assert.equal(sp(D.ecrireJetons(hotels.lignes[0][2], 'EUR', taux, 'fr')), '87 EUR');
+  assert.ok(D.aDesJetons(s[1].blocs[1].items[0].map((m) => m.t).join('')));
+  assert.ok(!D.aDesJetons(JSON.stringify(G.faqGuideAffaires('fr', prix))));
 });
 
 console.log(`\n${ok} ok, ${ko} en échec`);

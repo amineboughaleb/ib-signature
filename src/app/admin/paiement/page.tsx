@@ -270,6 +270,14 @@ export default async function AdminPaiement() {
               </label>
               <input id="tm" name="taux_mad" type="text" inputMode="decimal" defaultValue={r.taux_mad} placeholder="10,8" />
             </div>
+            {/* Les taux d'affichage du sélecteur de devise (23 décembre 2026), relevés chaque jour : lecture seule. */}
+            <div className="field pleine">
+              <p className="small muted" style={{ margin: 0 }}>
+                Taux d&apos;affichage du sélecteur de devise (automatiques, une fois par jour) :{' '}
+                {r.change_mad ? `1 € = ${r.change_mad} MAD · ${r.change_usd} USD, relevés le ${r.change_maj_le.slice(0, 10)}` : 'pas encore relevés, les prix restent en euros'}
+                {r.change_erreur ? `. Dernier échec : ${r.change_erreur}` : ''}.
+              </p>
+            </div>
             <div className="field">
               <label htmlFor="vben">Bénéficiaire</label>
               <input id="vben" name="virement_beneficiaire" type="text" defaultValue={r.virement_beneficiaire} />

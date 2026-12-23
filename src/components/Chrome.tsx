@@ -1,5 +1,6 @@
 import { CHEMIN_CONCIERGERIE, CHEMIN_GUIDE } from '@/lib/proprietaires-casablanca';
 import { CHEMIN_GUIDE_AFFAIRES } from '@/lib/guide-affaires';
+import { SOURCE_CHANGE_LIEN, SOURCE_CHANGE_NOM } from '@/lib/change';
 import Link from 'next/link';
 import { getT } from '@/lib/i18n';
 import Barre from './Barre';
@@ -132,6 +133,13 @@ export async function Pied({ locale }: { locale: string }) {
             <Link href={`/${locale}/cgv`}>{t('pied_cgv')}</Link>
             <Link href={`/${locale}/mentions`}>{t('pied_mentions')}</Link>
             <Link href={`/${locale}/confidentialite`}>{t('pied_confidentialite')}</Link>
+          </span>
+          {/* Attribution demandée par la source des taux du sélecteur de devise (23 décembre 2026). */}
+          <span className="pied-taux muted">
+            {langue === 'en' ? 'Indicative exchange rates: ' : 'Taux de change indicatifs : '}
+            <a href={SOURCE_CHANGE_LIEN} rel="nofollow noopener" target="_blank">
+              {SOURCE_CHANGE_NOM}
+            </a>
           </span>
         </div>
       </div>

@@ -1817,3 +1817,22 @@ textarea { resize: vertical; min-height: 120px; }
 .guide-affaires .guide-section { scroll-margin-top: 110px; }
 .guide-affaires li .lien { display: inline; padding-bottom: 0; text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: inherit; color: inherit; text-decoration: underline; text-decoration-color: var(--accent-voile); text-underline-offset: 3px; border-bottom: 0; }
 .guide-affaires .guide-sommaire-affaires li .lien { color: var(--accent); }
+
+/* Lot du 23 décembre 2026 : le sélecteur de devise d'affichage. */
+.switch button { padding: 6px 11px; color: var(--sourd-clair); background: none; border: 0; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.switch button.on { background: var(--accent); color: var(--papier); font-weight: 500; }
+.switch button:disabled { opacity: .4; cursor: not-allowed; }
+.switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.switch-devise { margin-left: 10px; }
+.menu-pied .switch-devise { margin-left: 0; }
+.note-devise { display: block; flex-basis: 100%; margin-top: 4px; }
+.pied-taux { display: block; width: 100%; font-size: 11px; margin-top: 6px; }
+.pied-taux a { text-decoration: underline; }
+.menu-pied { flex-wrap: wrap; }
+/* Avec le sélecteur de devise, la barre garde ses intitulés sur une ligne. */
+.nav-large a { white-space: nowrap; }
+.nav-large { gap: 24px; }
+.nav-large .switch-devise { margin-left: -10px; }
+@media (max-width: 1240px) { .nav-large { gap: 16px; font-size: 13px; } .nav-large .switch-devise { margin-left: -4px; } }
+/* Entre 861 et 1080 px, la barre complète ne tient plus avec ses deux sélecteurs : le menu prend le relais. */
+@media (max-width: 1080px) { .nav-large { display: none; } .menu-bouton { display: block; } }

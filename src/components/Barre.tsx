@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { LOCALES } from '@/lib/i18n';
 import { navigation, courant, cheminDansLangue } from '@/lib/navigation';
 import Menu from './Menu';
+import { SelecteurDevise } from './Devise';
 
 /**
  * La barre de navigation, côté client.
@@ -37,6 +38,7 @@ export default function Barre({ locale }: { locale: string }) {
             </Link>
           ))}
         </span>
+        <SelecteurDevise langue={locale} />
       </nav>
       <Menu locale={locale} path={path} />
     </>

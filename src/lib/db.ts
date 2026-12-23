@@ -808,6 +808,20 @@ const DEFAUTS: Record<string, string> = {
    * porte fermée, un jour de canicule, avec des valises. */
   sejour_checkin: '15:00',
   sejour_checkout: '11:00',
+
+  /* ---------- les taux de change d'affichage (23 décembre 2026) ----------
+   *
+   * Relevés une fois par jour par `change.ts`, en unités pour un euro. Ils ne
+   * servent qu'à afficher les prix dans la devise choisie par le visiteur ;
+   * le devis et le paiement restent en euros. Vides tant qu'aucun relevé n'a
+   * réussi : les prix restent alors en euros. Distincts de `taux_mad`, saisi
+   * à la main pour la contre-valeur d'un virement. */
+  change_mad: '',
+  change_usd: '',
+  change_maj_le: '',
+  change_essai_le: '',
+  change_erreur: '',
+  change_alerte_le: '',
 };
 
 function migrerReglages() {

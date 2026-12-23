@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import DonneesStructurees from './DonneesStructurees';
 import TableTrajets from './TableTrajets';
+import { TexteDevise } from './Devise';
 import { MARQUE } from '@/lib/marque';
 import { jsonFaq, jsonFil, metaCommune, origine } from '@/lib/seo';
 import { cheminQuartier, cheminVille } from '@/lib/quartiers';
@@ -63,7 +64,11 @@ function Blocs({ blocs, langue }: { blocs: Bloc[]; langue: Langue }) {
       {blocs.map((b, i) => {
         switch (b.genre) {
           case 'p':
-            return <p key={i}>{b.texte}</p>;
+            return (
+              <p key={i}>
+                <TexteDevise langue={langue} texte={b.texte} />
+              </p>
+            );
           case 'note':
             return (
               <p key={i} className="small muted">
@@ -90,7 +95,9 @@ function Blocs({ blocs, langue }: { blocs: Bloc[]; langue: Langue }) {
                       <tr key={l[0]}>
                         <th scope="row">{l[0]}</th>
                         {l.slice(1).map((c, k) => (
-                          <td key={k}>{c}</td>
+                          <td key={k}>
+                            <TexteDevise langue={langue} texte={c} />
+                          </td>
                         ))}
                       </tr>
                     ))}
@@ -104,7 +111,7 @@ function Blocs({ blocs, langue }: { blocs: Bloc[]; langue: Langue }) {
                 {b.items.map((morceaux, k) => (
                   <li key={k}>
                     {morceaux.map((m, j) => {
-                      const corps = m.gras ? <strong>{m.t}</strong> : m.t;
+                      const corps = m.gras ? <strong>{m.t}</strong> : <TexteDevise langue={langue} texte={m.t} />;
                       return m.href ? (
                         <Link key={j} href={m.href} className="lien">
                           {corps}
@@ -126,7 +133,7 @@ function Blocs({ blocs, langue }: { blocs: Bloc[]; langue: Langue }) {
 export async function PageGuideAffaires({ langue }: { langue: Langue }) {
   const t = textesGuideAffaires(langue);
   const { prix, liens } = await donnees(langue);
-  const sections = sectionsGuideAffaires(langue, prix, liens);
+  const sections = sectionsGuideAffaires(langue, prix, liens, true);
   const faq = faqGuideAffaires(langue, prix);
   const article = {
     '@context': 'https://schema.org',

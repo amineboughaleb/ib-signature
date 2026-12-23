@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { LOCALES } from '@/lib/i18n';
 import { navigation, cheminDansLangue } from '@/lib/navigation';
 import { MARQUE } from '@/lib/marque';
+import { SelecteurDevise } from './Devise';
 
 /**
  * Le menu des petits écrans.
@@ -76,6 +77,7 @@ export default function Menu({ locale, path = '' }: { locale: string; path?: str
                 </Link>
               ))}
             </span>
+            <SelecteurDevise langue={locale} apres={() => setOuvert(false)} />
             <a href={`tel:${MARQUE.telephoneLien}`} className="small muted">
               {MARQUE.telephone}
             </a>
